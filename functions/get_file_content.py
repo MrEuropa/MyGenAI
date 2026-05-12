@@ -9,10 +9,10 @@ def get_file_content(working_directory, file_path):
         target_file_path = os.path.normpath(os.path.join(absolute_path_wd, file_path))
 
         if os.path.commonpath([absolute_path_wd, target_file_path]) != absolute_path_wd:
-            raise Exception(f'Error: Cannot read "{file_path}" as it is outside the permitted working directory')
+            return f'Error: Cannot read "{file_path}" as it is outside the permitted working directory'
 
         if not os.path.isfile(target_file_path):
-            raise Exception(f'Error: File not found or is not a regular file: "{file_path}"')
+            return f'Error: File not found or is not a regular file: "{file_path}"'
 
         with open(target_file_path) as f:
             file_content_string = f.read(MAX_CHARS)

@@ -6,15 +6,13 @@ def get_files_info(working_directory, directory="."):
 
         absolute_path_wd = os.path.abspath(working_directory)
         target_dir_path = os.path.normpath(os.path.join(absolute_path_wd, directory))
-        valid_target_dir = os.path.commonpath([absolute_path_wd, target_dir_path]) == absolute_path_wd
-        is_directory = os.path.isdir(target_dir_path)
         target_dir_items = os.listdir(target_dir_path)
 
-        if not valid_target_dir:
-            raise Exception(f'Error: Cannot list "{directory}" as it is outside the permitted working directory')
+        if os.path.commonpath([absolute_path_wd, target_dir_path]) != absolute_path_wd:
+            return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
 
-        if not is_directory:
-            raise Exception(f'Error: "{directory}" is not a directory')
+        if not os.path.isdir(target_dir_path):
+            return f'Error: "{directory}" is not a directory'
 
         result_txt_lst = []
 
