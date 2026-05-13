@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from prompts import system_prompt
+from functions.call_function import available_functions
 
 
 
@@ -27,14 +28,21 @@ def content_generator(client, messages, args):
     response = client.models.generate_content(
         model="gemini-2.5-flash",
         contents=messages,
-        config=types.GenerateContentConfig(system_instruction=system_prompt, temperature=0)
+        config=types.GenerateContentConfig(
+            tools=[available_functions],
+            system_instruction=system_prompt,
+            temperature=0,
+        )
     )
     metadata = response.usage_metadata
 
     if not metadata:
         raise RuntimeError("No usage_metadata property, likely a failed API request")
 
-    if args.verbose:
+    if response.function_calls:
+        for func_call in response.function_calls:
+            print(f"Calling function: {func_call.name}({func_call.args})")
+    elif args.verbose:
         print(f"User prompt: {args.user_prompt}")
         print(f"Prompt tokens: {metadata.prompt_token_count}")
         print(f"Response tokens: {metadata.candidates_token_count}")
