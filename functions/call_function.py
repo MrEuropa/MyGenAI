@@ -15,14 +15,15 @@ available_functions = types.Tool(
     ],
 )
 
+function_map = {
+    "get_files_info": get_files_info,
+    "get_file_content": get_file_content,
+    "write_file": write_file,
+    "run_python_file": run_python_file,
+}
+
 def call_function(function_call, verbose=False):
     function_name = function_call.name or ""
-    function_map = {
-        "get_files_info": get_files_info,
-        "get_file_content": get_file_content,
-        "write_file": write_file,
-        "run_python_file": run_python_file,
-    }
 
     if verbose:
         print(f"Calling functions: {function_call.name}({function_call.args})")
@@ -42,8 +43,8 @@ def call_function(function_call, verbose=False):
 
     args = dict(function_call.args) if function_call.args else {}
     args["working_directory"] = "./calculator"
-
     function_result = function_map[function_name](**args)
+
     return types.Content(
         role="tool",
         parts=[
